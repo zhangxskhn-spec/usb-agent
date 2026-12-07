@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem('xz-color-scheme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>小张 Agent</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23252525'/%3E%3Crect x='5' y='5' width='4' height='4' rx='1' fill='%23fff'/%3E%3Crect x='10.5' y='5' width='4' height='4' rx='1' fill='%23fff' opacity='.8'/%3E%3Crect x='16' y='5' width='3' height='3' rx='1' fill='%23fff' opacity='.5'/%3E%3Crect x='5' y='10.5' width='4' height='4' rx='1' fill='%23fff' opacity='.8'/%3E%3Crect x='10.5' y='10.5' width='4' height='4' rx='1' fill='%23fff' opacity='.5'/%3E%3Crect x='5' y='16' width='3' height='3' rx='1' fill='%23fff' opacity='.45'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="/assets/index-ChK_Ym1G.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CD1wYwPK.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- XZ-COMPAT-GUARD: 老旧浏览器（如 Chrome 49 / 旧 EdgeHTML / IE）防白屏兜底 -->
+    <script>
+      (function () {
+        function showFallback(reason) {
+          var root = document.getElementById('root');
+          if (!root || root.childNodes.length > 0) return;
+          root.innerHTML =
+            '<div style="max-width:520px;margin:10vh auto;padding:28px;border:1px solid #d4d4d8;border-radius:16px;font-family:\'Microsoft YaHei\',sans-serif;background:#fff;color:#18181b;line-height:1.7;">' +
+            '<h2 style="margin:0 0 8px;font-size:18px;">小张 Agent · 当前浏览器内核过旧</h2>' +
+            '<p style="margin:0 0 12px;font-size:13px;color:#52525b;">' + reason + '</p>' +
+            '<div style="padding:12px 14px;border-radius:10px;background:#f4f4f5;font-size:13px;color:#27272a;">' +
+            '<div><b>推荐解决方式（二选一）：</b></div>' +
+            '<div>1. 直接双击 U 盘里的 <b>终端模式启动.bat</b>（无需浏览器、仅占 50MB 内存，立即可用）</div>' +
+            '<div>2. 换用 Chrome / Edge（版本 &ge; 87）访问 <code style="background:#e4e4e7;padding:1px 5px;border-radius:4px;">' + location.href + '</code></div>' +
+            '</div></div>';
+        }
+        var ok =
+          typeof Promise === 'function' &&
+          typeof fetch === 'function' &&
+          typeof ReadableStream === 'function' &&
+          typeof Object.assign === 'function';
+        if (!ok) {
+          showFallback('检测到当前浏览器缺少现代 Web 基础接口（如旧版 EdgeHTML / Chrome 49 / IE），无法渲染图形界面。');
+          return;
+        }
+        var earlyErr = '';
+        window.addEventListener('error', function (ev) {
+          if (!earlyErr && ev && ev.message) earlyErr = String(ev.message);
+        });
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.childNodes.length === 0) {
+            showFallback('前端脚本未能在当前浏览器正常启动' + (earlyErr ? '（' + earlyErr + '）' : '，可能是浏览器内核低于 Chrome 87') + '。');
+          }
+        }, 4500);
+      })();
+    </script>
+  </body>
+</html>

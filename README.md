@@ -1,376 +1,188 @@
-# U 盘 AI 助手（便携版）
+<div align="center">
 
-把 **Claude Code** + **网页界面**装进 U 盘：插到任意 Windows 电脑，双击 `START.bat` 就能用 AI。
-模型走 **MiMo（小米）** 与 **DeepSeek** 双通道，配置、会话、记忆全部存在 U 盘内，随身携带、不污染别人的电脑。
+# 小张 Agent `v2.0`
 
-> 本包在开源 **CloudCLI**（`@cloudcli-ai/cloudcli`）基础上做了三层定制：
-> 前端注入器、服务端补丁、本地模型网关。定制点全账见 [`patches/README.md`](patches/README.md)。
+**插在 U 盘里的便携 Windows AI 现场助手 · 零依赖重构版**
+
+*插到 A 电脑帮他修系统、写脚本、理文件 → 安全拔盘零残留 → 插到 B 电脑继续干活*
+
+[![Version](https://img.shields.io/badge/version-2.0.0-0ea5e9?style=flat-square)](https://github.com/zhangxskhn-spec/usb-agent/releases/tag/v2.0.0)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-2563eb?style=flat-square)]()
+[![Runtime](https://img.shields.io/badge/runtime%20node__modules-0-10b981?style=flat-square)]()
+[![Footprint](https://img.shields.io/badge/USB%20footprint-~84%20MB-8b5cf6?style=flat-square)]()
+[![Models](https://img.shields.io/badge/models-DeepSeek%20%2B%20MiMo-f59e0b?style=flat-square)]()
+
+</div>
 
 ---
 
 ## 界面预览
 
-网页界面在原生 CloudCLI 基础上做了汉化与品牌替换：标题「小张claude」＋官方 Claude 星芒图标、
-侧栏「项目」区重排（项目行／对话行／＋ 新建）、顶部统一 ＋ 菜单、AI 自动命名会话等。
+### 1. CodePilot Luma 悬浮桌面 + Aqua 流体鲸鱼玻璃（深色 / 浅色）
 
-![网页界面](docs/screenshots/webui.png)
+![小张 Agent v2.0 深色 Aqua 玻璃主题](docs/screenshots/webui-aqua-dark.png)
 
-> 截图为**全新空库**状态（无任何对话记录），仅用于展示界面与品牌定制效果。
+![小张 Agent v2.0 浅色 Aqua 玻璃主题](docs/screenshots/webui-aqua-light.png)
 
----
+### 2. 结构化对话、自动折叠工具轨迹、GFM 表格与双余额状态条
 
-## 仓库包含什么
+![小张 Agent v2.0 对话与系统体检展示](docs/screenshots/webui-chat-demo.png)
 
-仓库只保留**定制层源码**（约 4 MB），体积巨大的便携运行时与用户数据不入库：
+### 3. 老旧机房 / 4GB 内存专用：现代 TUI 终端工作台（仅占 ~50 MB 内存）
 
-| 目录 / 文件 | 入库 | 说明 |
-|---|---|---|
-| `START.bat` | ✅ | 启动器（菜单 + 拉起网关 + 拉起网页/终端） |
-| `README.md` | ✅ | 使用说明与故障排查 |
-| `docs/README.md` | ✅ | 文档与截图索引 |
-| `docs/archive/` | ✅ | 已完成的一次性材料（清理报告等） |
-| `config/keys.env.example` | ✅ | 密钥模板。真实 `keys.env` 含 API Key，已 `.gitignore` |
-| `patches/` | ✅ | 前端注入器 `*.js`、服务端补丁、`patches.json` 总账 |
-| `tools/` | ✅ | 模型网关、自检、构建与修复脚本；`tools/archive/` 放已完成的一次性脚本 |
-| `docs/screenshots/` | ✅ | 界面预览截图（README 顶部引用） |
-| `workspace/` | ✅ | Claude 的默认工作目录 |
-| `app/webui/` | ✅（仅占位） | 网页壳运行目录，用 `.gitkeep` 保留空目录 |
-| `runtime/` | ❌ | 约 1.6 GB：便携 Node.js + CloudCLI + 便携 Git |
-| `runtime.zip` `runtime.sha256` | ❌ | 瘦身布局产物（U 盘专用，由 `tools\deploy-to-usb.bat` 生成） |
-| `data/` | ❌ | 运行时产生的用户数据（浏览器 profile、会话、记忆、日志） |
-
-### 克隆后要做的事（前两项必做，第 3 项可选）
-
-1. **填写密钥**（否则 `START.bat` 会报 `Missing config\keys.env` 并退出）：
-
-   ```cmd
-   copy config\keys.env.example config\keys.env
-   ```
-
-   然后用记事本打开 `config\keys.env`，填入 MiMo / DeepSeek 的 API Key 并保存。
-
-2. **自备运行时目录** `runtime\`：下载便携版 Node.js，把 CloudCLI 装到
-   `runtime\node\`（需提供 `node.exe`、`cloudcli.cmd`、`claude.cmd`），
-   便携 Git 解压到 `runtime\git\`。目录结构见下方「目录结构」。
-   > 这一步体积约 1.6 GB，故未纳入版本库。
-
-3. **（可选）恢复本机免登录**：`patches/frontend/05-local-login.js` 里的令牌已外置，
-   源码中只有占位符。想免登录就把令牌写进 `config/local-token.txt`（不入库），
-   然后跑 `python tools\build-frontend.py`；不写则照常走注册/登录，不影响使用。
+![小张 Agent v2.0 终端工作台](docs/screenshots/cli-terminal.png)
 
 ---
 
-## 快速开始
+## 为什么升级到 v2.0？（v1.0 → v2.0 核心变化）
 
-1. 双击 `START.bat`
-2. 选择 `[1] 网页界面` → 浏览器自动打开聊天界面
-3. 用完回到启动器选择 `[0] 退出`，再安全弹出 U 盘
+v1.0 基于上游 CloudCLI + Claude Code 封装，U 盘体积超过 **1.6 GB** 且存在数万个碎片文件、首次启动往宿主机 C 盘释放大量缓存、老旧浏览器白屏等问题。  
+**v2.0 从零重写了后端 Agent 内核、前端界面与终端工作台**，全面面向真实 U 盘拔插与跨机排障场景：
 
-> 第一次启动稍慢（几十秒），之后正常。
-
-## 菜单说明
-
-| 选项 | 作用 |
-|---|---|
-| [1] 网页界面 | 浏览器图形界面；模型在页面右下角下拉随意切换 MiMo / DeepSeek，无需重开 |
-| [2] 终端版 | 命令行界面（Claude Code 原生 TUI），默认 DeepSeek Flash |
-| [3] 环境自检 | 一键检查运行时/密钥是否正常 |
-| [0] 退出 | 结束本会话所有进程（网关、网页服务、监督者、浏览器）并退出。**不弹盘** —— 弹不弹、什么时候弹，你自己决定 |
-
-## 终端版（菜单 `[2]`）怎么用
-
-进去就是**官方 Claude Code 的界面**，回车键下方常驻一行中文提示：
-
-```
-小张claude  ·  当前模型 MiMo V2.6 Flash   |   换模型 /model   ·   换权限 Shift+Tab   ·   退出 /exit
-```
-
-| 想干什么 | 怎么做 |
-|---|---|
-| 换模型（4 个可选） | 输入 `/model` 回车，方向键选、回车确认 |
-| 换权限模式 | 按 `Shift + Tab` 循环：自动 → 计划 → 全部允许 → 手动 |
-| 看全部命令 | 输入 `/help` 回车 |
-| 退出回启动器菜单 | 输入 `/exit` 回车 |
-
-**底部那行英文模式提示的中文对照**（状态行第二行就贴在它正上方）：
-
-| 底部英文 | 中文 | 含义 |
+| 对比维度 | v1.0（旧版封装） | **v2.0（小张 Agent 零依赖重构版）** |
 |---|---|---|
-| `manual mode on` | 手动模式 | 改文件、跑命令前都先问你 |
-| `accept edits on` | 自动模式 | 文件修改直接落盘，命令仍会确认 |
-| `bypass permissions on` | 全部允许 | 文件和命令都直接执行 |
-
-**启动默认就是 `accept edits`（自动模式）**——改文件不再逐条问你，命令仍会确认。
-
-按 `Shift + Tab` 循环会经过 **4 档**：`accept edits`（自动）→ `plan`（计划）→ `bypass permissions`（全部允许）→ `manual`（手动）。
-其中 `plan` 与 `auto` 是 Claude Code 编进程序里的，配置层没有开关能裁掉（`permissions` 只提供
-`disableBypassPermissionsMode` / `disableAutoMode`，**没有 disablePlanMode**），按到 `auto` 还会跳回
-`manual` 并闪一行黄字 `auto mode unavailable for this model`（本包模型没有官方分类器）。
-
-> 如果你就是不想要 `plan`：`patches/README.md` 里记了「解绑 Shift+Tab」的做法
-> （`keybindings.json` 把 `Chat.bindings["shift+tab"]` 设为 `null`），代价是**会话内不能再切档**，
-> 只能在启动时用 `--permission-mode` 定死。两种方案二选一，不要两边都改。
-
-`/model` 里就这 5 行（`Default` + 4 个模型，与网页端下拉完全一致）：
-
-```
-  1. Default (recommended)   Use the default model
-  2. MiMo V2.6 Pro           小米 MiMo · 复杂推理，慢一些
-  3. MiMo V2.6 Flash         小米 MiMo · 响应最快，日常问答、写文案
-  4. DeepSeek V4.1 Flash     DeepSeek · 现役主力，代码、长文
-  5. DeepSeek V4 Pro         DeepSeek · 更强推理，稍慢
-```
-
-> 这 4 个名字是**逐个发真实请求验过**的（都能通）。注意「DeepSeek V4.1 Flash」的上游模型 id
-> 其实是 `deepseek-flash`——它才是现役 id，写 `deepseek-v4.1-flash` 会被 DeepSeek 端点拒掉。
-> 另外 Default 行那个 `[1m]` 是「100 万上下文」标记，网关转发前会自动剥掉，不影响使用。
-
-- **不再有英文的信任确认框**：以前启动会先弹一句 `Is this a project you created or one you trust?` 要你选 No/Yes，现在启动器已把本工作区预置为「已信任」，直接进聊天界面。
-- **界面文案本身是英文**（Claude Code 官方没有中文版，这一层改不了）；但**对话内容始终是中文**（`data/home/.claude/CLAUDE.md` 里已写死「始终使用简体中文回复」）。
-
-## 用完怎么安全弹出（U 盘“正在使用中”怎么办）
-
-这个包运行时会有几个进程“脚踩在 U 盘上”，任何一个还活着，Windows 就会拒绝弹出：
-
-| 占用者 | 由谁拉起 |
-|---|---|
-| 本地模型网关 | `START.bat`（后台静默运行，不弹窗） |
-| 网页壳（Node 服务） | `START.bat` |
-| Claude Code | 终端模式 / 网页里发消息时 |
-| 本会话浏览器 | `tools\open-browser.mjs` 启动的 Edge/Chrome。它的配置目录**默认在本机**（`%LOCALAPPDATA%\usb-agent-browser-profile`），U 盘上不放浏览器数据；但 Edge 的 crashpad、后台常驻进程（`--no-startup-window`）关窗口也不退，仍可能占盘，所以按 `[0]` 会把它们一起关 |
-| **资源管理器的预览窗格** | 不是本包拉起的，但**最容易漏**：你在资源管理器里停在包目录、右侧预览窗格正在显示 `START.bat` 时，explorer 会持有这个文件的读取句柄，卷就一直锁着 —— 表现就是「程序都关了、还是弹不出来」。按 `Alt+P` 关掉预览窗格，或直接关掉这个窗口 |
-
-**默认行为已经处理好了**：网关和浏览器都由一个「常驻监督者」拉起，而这个监督者与启动器
-**共享同一个控制台**（只共享控制台、不弹窗、不写输出），所以你**直接点右上角 × 关掉黑窗**时，
-系统会连带把监督者、网关、浏览器一起终止，U 盘就能弹了。
-（早期版本把网关做成脱离控制台的游离进程、浏览器用 `start` 拉起，才会出现「关窗也没用」。）
-常规退出走 `[0] 退出`，会显式结束网关、监督者和本会话浏览器（`stop-all`）。
-
-**先排除最常见的假占用**：资源管理器开着包目录 + 预览窗格（`Alt+P` 切换）会一直握着文件句柄，此时按 `[0]` 停完进程也弹不出来。关掉窗口或关掉预览窗格再试。
-
-若还是弹不出来，双击 `tools\usb-eject.bat`。它做**四层扫描**并结束命中的进程：
-
-1. 命令行 / 可执行文件路径指向该盘；
-2. **加载了该盘上 DLL/EXE 的进程**——这类占用者的命令行里根本看不到路径，却是
-   “明明没开什么东西、盘就是弹不出来”的常见元凶（实测抓过一只把组件 DLL 装在 U 盘上的 Edge 子进程）；
-3. **工作目录停在该盘上的进程**（读进程 PEB）——实测证实：一个 cmd 窗口只要工作目录是 U 盘，
-   哪怕它什么都不干，卷也锁不住、弹不出来。所以 `usb-eject.bat` 会先把自己复制到 `%TEMP%`
-   再从主机盘跑，避免它自己成为占用者；
-4. 包内 `data\run\*.pid` 记录的网关／监督者／浏览器。
-
-然后它用**「安全删除硬件」内部那把锁做权威判定**：Windows 只会说“该设备正在使用中”，不会告诉你为什么；
-工具最后会对卷做一次 `FSCTL_LOCK_VOLUME`——锁得上就一定弹得出，锁不上就打印确切的 Win32 错误码。实测规律：
-
-| 场景 | 扫描器 | 卷锁判定 |
-|---|---|---|
-| 什么都没跑 | 干净 | ✅ 直接弹出 |
-| cmd 的工作目录停在 U 盘 | ✅ 抓到 | ❌ Win32 5 拒绝访问 |
-| U 盘上的 `node.exe` 在跑 | ✅ 三条理由全中 | ❌ Win32 5 |
-| 别的进程开着 U 盘上的文件 | ❌ 四层都看不到 | ❌ 只有这把锁能判定 |
-
-锁不上时它会依次建议：关掉打开着 U 盘目录的资源管理器窗口 → 关掉黑窗 → 暂停杀毒实时扫描 →
-加 `-Force`（`mountvol E: /p` 强制下线，会清掉盘符）→ 最后才是注销/重启。
-
-```cmd
-tools\usb-eject.bat                    :: 双击也行，默认处理自己所在的那个盘
-tools\usb-eject.bat E:                 :: 指定盘符（换过盘符、盘里另有一份时）
-tools\usb-eject.bat E: -Check          :: 只诊断，不结束进程、不弹出
-tools\usb-eject.bat E: -Force          :: 锁定失败时强制 mountvol /p
-```
-
-> 这个工具是**纯批处理 + PowerShell**，不依赖包内的 Node/runtime —— 就算 runtime 展开失败、
-> 网关起不来，它照样能用。它还会先把自己复制到 `%TEMP%` 再运行，因为**一个正在运行的 .bat 本身
-> 就持有它所在盘的句柄**，而 cmd 的工作目录也会留在那个盘上，这两条都会让卷永远锁不住（同样实测确认）。
-> 老版 `tools\eject-usb.bat` 现在只是转发壳；Node 版 `tools\archive\release-usb.mjs`（两轮扫描）已归档，只在排查时用。
-
-> 注意：浏览器是我们单独启动的，和宿主机自己的浏览器是两个进程，
-> 关掉宿主机自己的浏览器没用，要让本工具把它关掉。
-
-
-## 目录结构
-
-```
-usb-agent\
-├─ START.bat            唯一入口（双击它）
-├─ runtime.zip          瘦身布局：运行时只以这一个文件随盘走（首次启动展开到本机缓存）
-├─ runtime.sha256       上面 zip 的指纹，决定本机缓存目录名
-├─ runtime\             就地布局（与 runtime.zip 二选一，不要同时存在）
-├─ config\              密钥与模型设置（keys.env 含 Key，不入库）
-├─ data\                全部运行数据：会话、配置、缓存（不入库，随身携带）
-├─ app\webui\           网页壳运行目录（仅占位）
-├─ patches\             前端注入器 + 服务端补丁 + 定制点总账
-├─ tools\               网关、自检、部署、修复脚本 —— 清单见 tools/README.md
-├─ docs\                截图与历史存档 —— 索引见 docs/README.md
-└─ workspace\           Claude 的默认工作目录
-```
-
-**只有三个地方该改**，改完各自跑一条命令，别直接动生成物：
-
-| 想改什么 | 改哪里 | 改完跑 |
-|---|---|---|
-| 网页界面 / 文案 | `patches/frontend/*.js` | `python tools\build-frontend.py` |
-| 网页壳服务端行为 | `dist-server` 里的文件 | `python tools\make-server-patches.py`（再 `apply-server-patches.py`） |
-| 启动流程 / 菜单 | `START.bat` | 无（保持 ASCII + CRLF） |
-
-## 换模型 / 换密钥
-
-用记事本编辑 `config\keys.env`（若不存在则先从模板复制：`copy config\keys.env.example config\keys.env`），
-保存后下次启动生效：
-
-```ini
-MIMO_API_KEY=sk-xxxx          # MiMo 密钥
-MIMO_MODEL=mimo-v2.6-flash   # 默认使用 MiMo V2.6 Flash
-
-DEEPSEEK_API_KEY=             # ← 在这里粘贴 DeepSeek 密钥
-DEEPSEEK_MODEL=deepseek-flash  # V4.1 Flash（最新）；也可改 deepseek-v4-pro
-```
-
-- DeepSeek 密钥获取：https://platform.deepseek.com
-- 想加第三个模型（Kimi / GLM / 通义等）：同样的套路，任何「Anthropic 兼容端点」都能接。
-- 网页界面里可按会话随时切换模型（见下文「网页壳说明」的模型下拉）；启动器会自动拉起本地模型网关，按模型名自动路由 MiMo / DeepSeek 两个上游。
-- **网关是后台静默运行的（不弹任何窗口）**：启动时从 4567 开始寻找空闲端口，窗口会显示实际端口；`tools\stop-gw.bat` 只停止本启动器记录的网关。
-- **密钥想与程序分开存放**：把 `keys.env`（或仅密钥那几行）挪到 `data\home\keys.env` 即可——它是数据区覆盖文件，优先级更高；这样拷贝/分享程序文件夹时不会带出密钥。
-
-## 拷到 U 盘
-
-### 第一步：U 盘必须是 NTFS（这条最重要）
-
-用资源管理器看一眼 U 盘的「文件系统」：**如果是 FAT32，拷贝慢的锅基本就全在这儿。**
-
-FAT32 最怕"又多又碎"的文件——它按链式簇表管理，每个小文件都要改目录项和 FAT 表，
-簇还大（32 GB 盘通常 32 KB/簇），1.6 GB 的 `node_modules` 光浪费的簇就有几百 MB。
-实测本包有 **47850 个文件**，对 FAT32 来说是最坏的工作负载。
-
-两种改法（都保留数据）：
-
-```cmd
-:: 方法 A：原地转换，一键完成、数据都在（需要管理员权限的 CMD）
-convert E: /FS:NTFS
-```
-
-方法 B：把包先拷到电脑 → 资源管理器右键 U 盘 → 「格式化」→ 文件系统选 **NTFS** → 拷回去。
-（转换/格式化都请先确认重要数据有备份，中途不要拔盘。）
-
-改完 NTFS 之后，同一个 U 盘拷小文件通常会快好几倍。
-
-### 第二步：部署（推荐一条命令）
-
-```cmd
-tools\deploy-to-usb.bat E        :: E 换成你的 U 盘盘符
-```
-
-它做三件事：
-
-1. 把 `runtime\`（4.78 万个文件）打成 **U 盘上的一个 `runtime.zip`** —— 顺序写一个大文件，
-   与文件数无关，FAT32 上也快；
-2. 其余文件（几百个）用 `robocopy /MT:32` 多线程同步；`data\` 只补新增、不覆盖不删除；
-3. 顺手删掉 U 盘上旧的 `runtime\` 目录（否则会继续占空间、还会让程序走回老布局）。
-
-之后在**目标电脑**上首次双击 `START.bat`，程序会把 `runtime.zip` 展开到**本机磁盘**一次
-（约 1~3 分钟，之后永久复用；运行时从本机 SSD 读，网页响应也更快）。U 盘上从此只有
-一个 runtime 文件，装多少次都是"搬一个文件"。
-
-> 代价：目标电脑会留下约 1.6 GB 的运维缓存，路径 `%LOCALAPPDATA%\usb-agent-runtime\<哈希>`。
-> 介意的话运行 `tools\forget-runtime-cache.bat` 清掉（不影响 U 盘数据，下次启动会重展）。
-
-### 平时改了代码，只想快速更新 U 盘
-
-```cmd
-tools\sync-to-usb.bat E          :: 只同步程序文件与 data，不动 runtime，几秒完事
-```
-
-### 其他备选做法
-
-- **整包打成一个 zip**：`tools\pack-for-usb.bat` → 拷那一个文件到 U 盘 → 在 U 盘上
-  `tools\unpack-on-usb.bat` 解开（`--fast` 不压缩最快）。适合"整包一次搬过去"。
-- **想让 U 盘继续用老布局**（runtime 目录直接放盘上）：`tools\deploy-to-usb.bat E --inline`，
-  或者干脆手工拷贝。FAT32 下不建议。
-- **先瘦身再拷**：`runtime\node\node.exe tools\prune-portable-cache.mjs --apply --trim-runtime`
-  清掉可重建的缓存与 source map（不动会话、登录态、workspace）。详见 `docs/CLEANUP-REPORT.md`。
-
-
-## 注意事项
-
-- **需要联网**：模型在云端，断网无法使用（本地文件操作类功能不受影响）。
-- **不需要管理员权限**，不写注册表，不装驱动。
-- 数据都在 U 盘 `data\` 里；网页优先使用 U 盘 `data\browser-profile` 的独立 Edge/Chrome 配置，避免把登录令牌写入宿主浏览器；找不到 Edge/Chrome 时才回退系统默认浏览器。
-- 杀毒软件 / SmartScreen 首次可能拦截，选择「仍要运行」即可。
-- 拔盘前：先回到启动器按 `[0]` 退出，确认网页和终端已关闭、浏览器窗口已关，再安全弹出；不要在请求进行中强拔。
-  直接点 × 关掉黑窗也没问题——网关与启动器共享控制台，会随之结束；万一还有残留，`tools\eject-usb.bat` 一键清干净。
-
-## 网页壳说明（CloudCLI）
-
-- 默认从 `http://127.0.0.1:3001` 开始寻找空闲端口，且**只允许本机访问**（更安全）；端口被占用时启动器会自动选择下一个端口，并显示实际地址；
-- **本机免登录**：本包已内置免登录——打开即自动登入本机账号 `zhx`，不会再弹注册/登录页（令牌由本机数据库签发，随 U 盘携带）。万一令牌失效（例如把 `data\home\.cloudcli\` 整个删掉重装），界面会回到注册/登录，此时账号密码自己新设即可（仅用于保护本界面，与模型密钥无关）；
-- **切换中文界面**：登录后 → Settings（设置）→ Account（账户）→ Language（显示语言）→ 选择「简体中文」（内置完整中文词条，设置会记住）；
-- **聊天里直接选模型**：输入框旁可切换 MiMo V2.6 Flash、DeepSeek Flash 等模型（经本地网关跨通道切换，选择即生效无需重开）；
-- **项目管理一体化**：项目行右侧 ⊕ 一键在该项目里新建对话；⋯ 菜单（打开文件夹／重命名／清空对话／移除项目）全部弹窗确认、原地生效零刷新；新建项目完成后自动直接进入新对话；
-- 界面已全面汉化（会话菜单、Git 源代码管理面板、斜杠命令描述、Token 统计等）；
-- **升级后界面没变化**：把旧标签页关掉重开一次即可（已内置版本化文件名，普通刷新就会加载新版）；顽固时可 `Ctrl + F5`；
-- 想让手机/平板在同一局域网里访问：编辑
-  `runtime\node\node_modules\@cloudcli-ai\cloudcli\.env`，把 `HOST=127.0.0.1` 改成 `HOST=0.0.0.0` 后重启；
-- 网页壳的登录库、会话数据都存放在 `data\home\.cloudcli\` 与 `data\home\.claude\`（随身携带）；
-- **普通对话归属**：「新对话」产生的普通问答在数据库里记为便携哨兵 `@plain`（不绑定某台电脑的绝对路径），运行时工作目录自动解析到 `workspace\`——拷到 U 盘换电脑后旧普通对话依然可见、不会被识别成伪项目。从旧版升级后跑一次 `python tools\migrate-plain-chats.py` 即可把历史普通对话一并迁移（`--dry` 可预览）；
-- **换电脑/换盘符自动修复**：启动器会先运行 `tools\repair-portable-state.mjs`，把数据库里旧电脑的 Claude JSONL transcript 路径重新定位到当前 `data\home\.claude\projects\`，并修复 U 盘工作区项目与 Claude 信任路径（顺带预置本工作区「已信任」、写入模型别名与中文状态行到 `data\home\.claude\settings.json`）。迁移只改能在当前 U 盘找到的文件，外部电脑项目仍会保留为本机路径；可运行 `runtime\node\node.exe tools\repair-portable-state.mjs --check` 查看状态。
-- **Transcript 增量同步**：Claude 会话首次发现后把文件大小、修改时间和相对路径索引保存到 `data\home\.cloudcli\claude-transcript-index.json`。后续扫描只重新解析新增或实际变化的 JSONL，换盘符时按相对路径继续命中；索引损坏会自动回退为完整扫描。
-- **清理可重建缓存**：需要腾出 U 盘空间时运行 `runtime\node\node.exe tools\prune-portable-cache.mjs` 先预览，确认后加 `--apply`；加 `--trim-runtime` 会同时删除 Node 依赖里的 source map（不影响运行）。不会清理会话、数据库、登录状态或 workspace。
-- 终端版无需任何服务，直接就是 Claude Code 原生界面。
-
-## 界面速查（网页版）
-
-**侧边栏顶部「＋」只有一个，悬停/点击会弹出两个选项**
-
-| 选项 | 作用 |
-|---|---|
-| 新对话 | 立刻开聊，**不用选文件夹**（日常问答、写文案、分析都选它） |
-| 新项目 | 选一个文件夹，让 AI 在这个文件夹里读写代码（走原生创建向导） |
-
-**左侧栏 = 单一列表：项目 + 最近对话**（跟 Claude 一样的布局，无需切换页签）
-
-- 上面是「项目」（绑定了文件夹的任务），下面是「最近对话」（含普通问答）；
-- **对话自动命名**：新对话发出第一句话后，自动用这句话给对话起名（手动改过名的不会覆盖）；
-- **删除**：左侧栏会话行悬停出现红 **✕** = 删除这条对话；项目行悬停出现 **⋯** = 清空该项目全部对话 / 重命名项目 / 移除项目；
-- 每条对话标注所属项目与时间（如"普通对话 · 1 小时前"），点击直接进会话；
-- 会话右侧「⋯」菜单：重命名会话 / 派生会话 / 复制会话 ID / 归档或删除会话。
-
-**新建文件夹项目（让它在一个文件夹里干活）**
-
-1. ＋ → 「新项目」→ 弹出"选择文件夹"；
-2. 弹窗默认打开 **「此电脑」视图**：桌面 / C 盘 / D 盘 / U 盘工作区 / 文档 / 下载——点盘符逐层进入（点".."返回上一层）；也可以直接在路径框打完整路径，路径不存在会自动创建；
-3. 选好文件夹 → "使用此文件夹" → 下一步 → 确认；侧边栏出现项目，点进去开始工作。
-   - 想用 U 盘自带的随身工作区：直接点列表里的 **「U 盘工作区」** 即可
-   - GitHub URL 一般留空（仅从仓库克隆时才填）
-
-**换到别的电脑**：普通对话和 U 盘内的 workspace 项目会在启动时自动重定位；电脑外部项目（例如原电脑的 `D:\xiazai`）仍绑定原路径，需要在新电脑重新建项目或移除旧卡片。U 盘场景应选择当前盘符下的 `usb-agent\workspace`，不要把 workspace 的子目录误当成独立本机项目。
-
-## 故障排查
-
-- 双击 `tools\selfcheck.bat` 一键体检（Node / Claude Code / Git / 密钥 / 网关 / 前端补丁，含「改了源码忘构建」检测）。
-- **换了台电脑，第一次启动卡在「正在把 runtime 展开到本机磁盘」**：正常。瘦身布局下 runtime 只以
-  `runtime.zip` 放在 U 盘，首次要在本机磁盘展开一次（约 1~3 分钟），之后每次启动秒开。
-  展开位置 `%LOCALAPPDATA%\usb-agent-runtime\<哈希>`；不想留着就 `tools\forget-runtime-cache.bat`。
-- **启动报「既没有 runtime\ 目录，也没有 runtime.zip」**：U 盘上没部署 runtime。用
-  `tools\deploy-to-usb.bat E` 重新部署，或把 `runtime\` 目录直接放到包里（老布局）。
-- **U 盘拷得特别慢**：先看 U 盘文件系统是不是 FAT32——是的话按上文「拷到 U 盘」第一步转成 NTFS，
-  再用 `tools\deploy-to-usb.bat E` 部署（runtime 只留一个 zip）。
-- **弹出 U 盘提示「该设备正在使用中」**：双击 `tools\usb-eject.bat`。它做**四层扫描**
-  （命令行／已加载该盘 DLL-EXE／**工作目录停在该盘的进程**／包内 pid 文件），最后用 `FSCTL_LOCK_VOLUME`
-  给出权威判定——锁得上就一定弹得出，锁不上会打印确切 Win32 错误码。只想看是谁在占用就加 `-Check`；实在顽固加 `-Force`。
-  常见原因见上文「用完怎么安全弹出」。
-- **启动后「Gateway health check timed out」（网关健康检查超时）**：模型用不了就是它。
-  先 `runtime\node\node.exe tools\portable-runtime.mjs stop-all` 再重启；仍不行看
-  `data\home\logs\gw.log`（需 `set GW_LOG=1`）。
-- **刚打开页面，第一次点某条对话右侧聊天区没反应，得再点一次**：旧版有过这个毛病——侧栏列表是 React 渲染的，页面刚起来时列表还在被数据回填（U 盘读得慢，回填更晚），按下和抬起之间那个 `<a>` 节点被整块替换，浏览器就不派发 click 了，第一次点击凭空消失。现已内置「首点必达」：记录按下的会话 id，抬起后若地址没变就补一次导航。仍遇到时 `Ctrl + F5` 强刷一次让新 bundle 生效。
-- **启动后浏览器没自动打开**：服务其实已经在跑了，手动访问启动窗口中显示的实际地址即可；端口被占用时不一定是 `3001`。
-- **升级过 cloudcli（npm）后界面/功能异常**：依次跑 `python tools\apply-server-patches.py`（重放服务端补丁）和 `python tools\build-frontend.py`（重建前端），再 Ctrl+F5。
-- **排查回复速度**：在启动器前临时执行 `set USBAI_PERF=1` 和 `set GW_LOG=1`，再运行 `START.bat`。provider 阶段日志会显示在启动窗口，网关分段日志写入 `data\home\logs\gw.log`；重点看 `sdk.first_assistant_event`（首个模型事件）与网关的 `upstreamHeadersMs` / `firstChunkMs`。诊断完成后关闭这两个环境变量即可。
-- **发消息报错「Claude Code native binary at … exists but failed to launch」**：这句提示**与二进制无关**（它是 Claude Agent SDK 的通用模板，照抄了 Linux 下 libc 不匹配的说法），真实原因几乎总是**该会话所属的项目文件夹不存在**——Claude Code 必须在该目录里启动，`cwd` 不存在时 libuv 起子进程会直接返回 `ENOENT`，SDK 见「文件在、却启动失败」就报了这句话。启动器每次启动都会跑 `tools\repair-portable-state.mjs`：包自身路径（`data\home`、`app\webui`、旧包根下的任何位置）会自动并回「普通对话」；真正被删掉的外部项目则会在启动窗口列出警告，照提示在侧栏项目行 ⋯ 里「移除项目」或重新选文件夹建项目即可。手工体检：`runtime\node\node.exe tools\repair-portable-state.mjs --check`（会列出所有「文件夹不存在」的项目）。
-- 网页打不开：看窗口里提示的端口，再手动访问；重新双击 `START.bat` 时会自动避开占用端口。
-- **界面看着"没变化"（菜单/按钮还是旧的）**：浏览器按 `Ctrl + F5` 强制刷新一次。
-- **终端版（菜单 `[2]`）整屏发灰、左上角图标像块糊掉的白块、不像官方 Claude Code**：Claude Code 在 `TERM=dumb` 时会**关闭全部配色**（官方橙色、蓝色标题全没了）。启动器已显式清掉这个变量；启动前「N 个项目文件夹不存在」的路径修复噪音、以及「未知模型」警告也已一并处理（详见 `patches/README.md` 第 3 节 `START.bat` 与 `tools/repair-portable-state.mjs`）。改完在 U 盘上跑一次 `tools\sync-to-usb.bat E` 生效。
-- 终端模式：输入 `/exit` 退出 Claude Code 回到菜单。
-- 提示「还没有配置 xx 密钥」：编辑 `config\keys.env` 填好后重试。
+| **U 盘运行体积** | ~1.6 GB（数万碎片文件，慢速 U 盘拷贝极慢） | **~84 MB（仅 20+ 文件，运行时 0 个 `node_modules`）** |
+| **宿主机污染** | 解压缓存至 C 盘，依赖 Git Bash 等组件 | **零安装、零 Git Bash 依赖**，浏览器配置隔离在 `%TEMP%` |
+| **模型与识图** | 仅文本或受限通道 | **DeepSeek V4.1 Flash / V4 Pro + MiMo V2.6 Flash / Pro**，均原生支持视觉识图（除纯文本 Pro 外） |
+| **余额监控** | 无 | **双官方余额联动条**：随所选模型实时显示 DeepSeek / MiMo 余额、峰谷时段与法定节假日、单会话费用估算 |
+| **桌面界面** | 上游默认界面 | 移植 **CodePilot Luma** 悬浮卡片 + **Aqua WebGL2 流体鲸鱼玻璃** + 自定义壁纸 + 一键深浅切换 |
+| **老旧机房兼容** | 需新版 Chrome 124+，老机直接白屏 | **三层兜底**：Chrome 87+ 兼容构建 + 便携浏览器支持 + **自动切换现代 TUI 终端工作台**（支持剪贴板识图） |
+| **安全拔盘** | 偶尔出现 U 盘句柄占用无法弹出 | 全链路子进程 `cwd=%TEMP%` + 退出自动清理 + 附带 **`安全释放U盘.bat`** 一键兜底 |
 
 ---
 
-*技术栈：Claude Code (npm) · CloudCLI 网页壳 · 便携 Node.js 22 · PortableGit · 全部数据本地化*
+## 核心特性
+
+### DeepSeek + MiMo 双通道与实时余额联动
+- 支持 **DeepSeek V4.1 Flash**（极速 + 识图）、**DeepSeek V4 Pro**（深度推理）、**MiMo V2.6 Flash**（极速 + 识图）、**MiMo V2.6 Pro**（深度推理 + 识图），可选开启主通道失败自动回退。
+- 输入框下方实时显示对应服务商余额、当前峰/谷时段倒计时（DeepSeek 自动同步中国法定节假日，MiMo 标注 00:00–08:00 优惠时段）以及当前会话费用估算。
+- 粘贴图片时自动校验当前模型视觉能力，不支持时一键提示切换，避免接口 400 报错。
+
+### CodePilot Luma 交互 + Aqua 玻璃主题
+- 采用 OKLCH 悬浮圆角卡片视觉体系、Radix UI 交互原语、Phosphor 图标集与流畅动效。
+- 内置 **Aqua 玻璃主题插件**（WebGL2 流体色相/明暗 + 2D 粒子鲸鱼 + 自定义静态壁纸上传 + 顶部栏水滴一键开关），在低内存（≤4.5 GB）或软件渲染显卡设备上自动关闭特效保障流畅。
+- 支持 `Ctrl+K` 全文秒搜（兼容中文单字）、自动生成会话标题、工具轨迹完成后自动折叠、完整 GFM 表格与代码块一键复制。
+
+### 专为「跨电脑帮人排障」打造的安全与隐私
+- **一键隐私模式**：在 B 面前打开时，点一下侧栏「隐私模式」即可隐藏之前在 A 电脑上的会话记录。
+- **主机名标识与工作区回退**：每条历史会话自动记录所属主机名；换电脑后旧路径温和回退至「U 盘工作区」不报错，目录选择器支持**在线新建文件夹**与**在资源管理器中打开**。
+- **高危命令强制审批**：三档权限（手动确认 / 自动改文件 / 全部允许），审批卡固定停靠在输入框正上方；对 `format`、`diskpart`、`reg delete`、`del /s /q`、`Remove-Item -Recurse`、`shutdown` 等破坏性命令，**无论任何权限档位均强制红框人工确认**。
+- **一键「存到桌面」**：把排查结论与步骤导出为 Markdown 留给对方，自己安全拔盘走人。
+
+### 7 个 Windows 原生工具（零 Git Bash 依赖）
+| 工具 | 权限类型 | 能力说明 |
+|---|---|---|
+| `get_system_info` | 只读 | 采集系统版本、主机名、各盘符剩余空间、网络状态与开发/办公工具链 |
+| `list_directory` | 只读 | 浏览任意盘符目录（大小、修改时间、类型） |
+| `read_file` | 只读 | 带行号读取文件，**自动识别 UTF-8 / GBK** 防止 Windows 中文乱码 |
+| `search_files` | 只读 | 递归按文件名或内容搜索（自动跳过 `node_modules` / `.git`） |
+| `write_file` / `edit_file` | 写入 | 写入或精准局部修改文件，自动生成可视化 Unified Diff |
+| `run_command` | 命令 | 调用原生 PowerShell（强制 UTF-8）或 CMD，支持流式输出、超时保护与高危拦截 |
+
+### 老电脑三层兜底 & 现代 TUI 终端工作台
+当插到只有旧版浏览器或 4 GB 内存的机房老电脑时，双击 **`启动小张Agent.bat`** 会自动探测 U 盘内置便携浏览器（`runtime/browser/`）与宿主机 Chromium 内核版本（≥87）；若均不满足，将自动进入 **现代 TUI 终端工作台**（也可直接双击 **`终端模式启动.bat`** 手动开启）：
+
+| 快捷键 / 命令 | 功能说明 |
+|---|---|
+| `Alt + V` | 直接从 Windows 剪贴板粘贴截图（如 `Win+Shift+S` 截图），支持多图 `[图片 #1]` 标签 |
+| `Alt + X` | 移除最后一张已附加图片 |
+| `Alt + M` / `Ctrl + T` | 一键循环切换当前模型（DeepSeek / MiMo）并同步刷新余额 |
+| `Alt + D` | 打开交互式目录选择器切换工作区（亦支持直接把文件夹拖进终端窗口） |
+| `Shift + Tab` | 循环切换权限模式（手动确认 / 自动改文件 / 全部允许） |
+| `Tab` | 斜杠命令自动补全（`/cwd` `/mkdir` `/open` `/history` `/balance` `/export` `/help` 等） |
+| `Esc` | 立即中断当前生成或工具执行 |
+
+---
+
+## 快速上手（制作你的便携 U 盘）
+
+本仓库已包含预编译好的静态前端（`app/public/`），**无需在 U 盘里执行 `npm install`**，只需放一个单文件 `node.exe` 即可直接运行：
+
+### 第 1 步：获取代码
+```powershell
+git clone https://github.com/zhangxskhn-spec/usb-agent.git 小张agent
+cd 小张agent
+```
+
+### 第 2 步：放入单文件便携 Node.js
+前往 [Node.js 官网](https://nodejs.org/) 下载 **Windows Binary (.zip)**（推荐 Node v22 LTS 64-bit），只需解压出其中的 **`node.exe`** 一个文件，放到：
+```text
+小张agent\runtime\node.exe
+```
+> 详细说明见 [`runtime/README.md`](runtime/README.md)。如需自带便携浏览器应对无浏览器老电脑，也可将便携 Chromium/Edge 放至 `runtime/browser/`。
+
+### 第 3 步：双击启动与配置
+1. 将整个 `小张agent` 文件夹复制到 U 盘。
+2. 插上任意 Windows 10/11 电脑，双击 **`启动小张Agent.bat`**（自动弹出独立应用窗口；老机自动降级为终端工作台），或双击 **`终端模式启动.bat`** 直接使用命令行工作台。
+3. 首次使用点击左下角 **「设置」** 填入 DeepSeek 或 MiMo API Key（若 U 盘同级目录存在 v1.0 旧版 `U盘AI助手`，可直接点 **「一键导入」** 复用原有密钥）。
+4. 结束工作后，点击侧栏左下角 **「安全退出并拔盘」** 即可安全弹出 U 盘；若宿主机有异常句柄残留，可双击 **`安全释放U盘.bat`** 一键排查释放。
+
+---
+
+## 仓库目录结构
+
+```text
+小张agent/
+├── 启动小张Agent.bat          # 主启动器（智能探测浏览器，老机自动进终端工作台）
+├── 终端模式启动.bat           # 直接启动零浏览器现代 TUI 终端工作台
+├── 安全释放U盘.bat            # 一键关闭相关进程并释放 U 盘句柄
+├── server/                    # 零依赖 Node ESM 后端（纯 Node 内置模块）
+│   ├── index.mjs              # HTTP + SSE 本地服务与路由
+│   ├── agent.mjs              # Agent 循环、工具调度、权限审批与自动标题
+│   ├── llm.mjs                # DeepSeek / MiMo 双通道流式适配器
+│   ├── balance.mjs            # DeepSeek + MiMo 双官方余额与节假日费率引擎
+│   ├── tools.mjs              # 7 个 Windows 原生工具（自动 UTF-8 / GBK）
+│   ├── browser.mjs            # 便携浏览器 & 宿主机 Chromium 版本探测与隔离启动
+│   ├── cli.mjs                # 现代 TUI 终端工作台（支持 Alt+V 识图与交互切目录）
+│   ├── storage.mjs            # 原子化会话持久化、主机名标识与全文搜索
+│   └── config.mjs             # 配置与 v1.0 密钥一键导入
+├── src/                       # React 19 + TypeScript + Tailwind v4 前端源码
+│   ├── components/            # CodePilot Luma 风格组件、BalanceBar、FolderPicker 等
+│   └── plugins/aqua/          # Aqua WebGL2 流体着色器与 2D 粒子鲸鱼
+├── app/public/                # 预编译静态前端产物（约 850 KB，开箱即用）
+├── runtime/                   # 放置单文件 node.exe（已被 .gitignore 忽略）
+├── data/                      # 本地密钥与会话数据（仅提交 config.example.json）
+├── workspace/                 # 默认 U 盘工作区
+├── scripts/smoke-test.mjs     # 6 组端到端冒烟测试脚本
+├── DESIGN.md                  # v2.0 架构与设计文档
+└── docs/screenshots/          # v2.0 界面展示截图
+```
+
+---
+
+## 开发、构建与自检
+
+如果你希望修改前端源码并重新构建到 `app/public/`：
+
+```powershell
+# 安装前端开发依赖（仅开发机需要，部署到 U 盘时无需拷贝 node_modules）
+npm install
+
+# 开发模式（分别启动后端与前端 Vite 热更新）
+npm run dev:server
+npm run dev:web
+
+# 构建静态前端到 app/public/（兼容 Chrome 87 / Edge 88 / Firefox 78）
+npm run build
+
+# 运行端到端冒烟测试（6 组核心用例）
+.\runtime\node.exe .\scripts\smoke-test.mjs
+```
+
+---
+
+## 开源致谢
+
+本项目在视觉设计、玻璃特效、余额监控与模型图标方面借鉴或适配了以下优秀开源项目，特此致谢：
+
+- [**op7418/CodePilot**](https://github.com/op7418/CodePilot) — Luma 悬浮圆角卡片视觉体系与现代桌面交互设计灵感
+- [**WYH66666666/DSH-Transparent-UI-Plugin**](https://github.com/WYH66666666/DSH-Transparent-UI-Plugin) — Aqua WebGL2 流体背景、粒子鲸鱼与磨砂玻璃特效实现参考
+- [**wzy816/dsh-plugin-deepseek-balance**](https://github.com/wzy816/dsh-plugin-deepseek-balance) — DeepSeek 余额查询、峰谷时段与法定节假日费用统计逻辑参考
+- [**lobehub/lobe-icons**](https://github.com/lobehub/lobe-icons) — DeepSeek 与 Xiaomi MiMo 官方品牌矢量图标
+
+---
+
+## 安全提醒
+
+- `data/config.json`（含你的 API Key）、`data/sessions/`（本地聊天记录）及 `runtime/node.exe` 均已在 `.gitignore` 中默认排除，提交或分享前请勿手动取消忽略。
+- 在他人电脑执行系统修复操作时，建议保持默认的 **「自动改文件」** 或 **「手动确认」** 档位，并对红框高危命令逐条核对后再放行。

@@ -1,0 +1,11 @@
+{
+  "deepseekApiKey": "",
+  "deepseekBaseUrl": "https://api.deepseek.com/anthropic",
+  "mimoApiKey": "",
+  "mimoBaseUrl": "https://api.xiaomimimo.com/anthropic",
+  "defaultModel": "deepseek-flash",
+  "defaultPermissionMode": "auto",
+  "autoFallbackToMimo": true,
+  "enableThinking": true,
+  "privacyModeDefault": false
+}
